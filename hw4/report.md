@@ -4,6 +4,10 @@
 ---
 
 ## 1. 解題說明
+<img width="1456" height="1082" alt="image" src="https://github.com/user-attachments/assets/db2a30a4-f671-4a81-b779-7d109e88df08" />
+<img width="1370" height="382" alt="image" src="https://github.com/user-attachments/assets/1d9de7fd-1926-4d70-869d-afa77e74cf6a" />
+<img width="1350" height="1016" alt="image" src="https://github.com/user-attachments/assets/8c88fcb0-09fb-45b5-a10f-a1fd74666eaf" />
+
 
 <!-- 放圖位置：題目說明或十字鏈結結構示意圖 -->
 
