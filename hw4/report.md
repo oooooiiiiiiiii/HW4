@@ -576,9 +576,9 @@ int main(void) {
         finish = clock();
         cout << "A * B 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
 
-        cout << "A + B:\n" << sum;
-        cout << "A - B:\n" << diff;
-        cout << "A * B:\n" << prod;
+        cout << "A + B:\n" << sum<<endl;
+        cout << "A - B:\n" << diff<<endl;
+        cout << "A * B:\n" << prod<<endl;
     }
 
     return 0;
