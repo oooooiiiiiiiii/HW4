@@ -268,7 +268,7 @@ public:
 
     // 輸出矩陣維度與非零三元組 由類別內部直接存取節點
     void print(ostream& os) const {
-        os << rows << " " << cols << "\n";
+       // os << rows << " " << cols << "\n";
         if (rowHeads == NULL) return;
 
         for (int i = 0; i < rows; ++i) {
@@ -541,13 +541,13 @@ int main(void) {
     start = clock();
     Matrix<int> C = A; // 測試複製建構子
     finish = clock();
-    cout << "Copy C 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
+    cout << "C Copy A 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
 
     Matrix<int> D;
     start = clock();
     D = A; // 測試指派運算子
     finish = clock();
-    cout << "Assign D 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
+    cout << "指派 D 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
 
     start = clock();
     Matrix<int> AT = A.Transpose(); // 測試轉置
