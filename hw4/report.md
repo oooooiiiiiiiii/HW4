@@ -687,12 +687,12 @@ int main(void) {
 
 ### 測試案例
 
-| 測試案例 | 輸入參數 | 預期輸出 | 實際輸出 |
+| 測試案例 | 輸入參數 | 實際輸出 | 預期輸出 |
 | --- | --- | --- | --- |
 | 測試一 鍵盤輸入 |<img width="132" height="598" alt="image" src="https://github.com/user-attachments/assets/a91d55c0-0cc4-4966-985c-1cc8f6ab9f49" />|<img width="884" height="996" alt="image" src="https://github.com/user-attachments/assets/b76f50e0-31e3-441b-926a-43632d4970f6" />|
 | 測試二 加減乘與轉置 | <img width="140" height="538" alt="image" src="https://github.com/user-attachments/assets/ac4748cd-7bd9-42c4-a109-a2efb9395cdb" />| <img width="504" height="556" alt="image" src="https://github.com/user-attachments/assets/3ce35633-e15b-4e7c-ab3f-f950ee03d57e" /><img width="510" height="556" alt="image" src="https://github.com/user-attachments/assets/20e0a512-bc02-420d-9660-baa99d0b35bd" /><img width="868" height="846" alt="image" src="https://github.com/user-attachments/assets/5e6dac24-3458-4e01-bec4-a21371ace2c7" />
 | <!-- 放圖位置：運算結果截圖 --> |
-| 測試三 複製與 av 統計 | 選項 8 9 | C D 獨立且 av 統計正常 | <!-- 放圖位置：複製與 av 統計截圖 --> |
+| 測試三 複製與 av 統計 |<img width="176" height="654" alt="image" src="https://github.com/user-attachments/assets/0e2683c1-6631-4396-9f9d-f47266245395" />| <img width="564" height="922" alt="image" src="https://github.com/user-attachments/assets/94beee75-8be6-440d-be0b-d18189faf91e" />| <!-- 放圖位置：複製與 av 統計截圖 --> |
 
 ### 編譯與執行指令
 
