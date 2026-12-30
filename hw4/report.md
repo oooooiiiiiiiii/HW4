@@ -536,7 +536,7 @@ int main(void) {
     clock_t start, finish;
     Matrix<int> A, B;
 
-    cout << "輸入矩陣 A (rows cols nonZeroCount 後接三元組): ";
+    cout << "輸入矩陣 A (rows cols nonZeroCount): ";
     start = clock();
     if (!(cin >> A)) return 0;
     finish = clock();
