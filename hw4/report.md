@@ -563,7 +563,7 @@ int main(void) {
     cout << "Assign D:\n" << D;
     cout << "Transpose(A):\n" << AT;
 
-    cout << "輸入矩陣 B (rows cols nonZeroCount 後接三元組): ";
+    cout << "輸入矩陣 B (rows cols nonZeroCount): ";
     if (cin >> B) {
         start = clock();
         Matrix<int> sum = A + B; // 測試加法
