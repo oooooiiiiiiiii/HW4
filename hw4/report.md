@@ -610,9 +610,7 @@ int main(void) {
 | 測試案例 | 輸入參數 | 預期輸出 | 實際輸出 |
 | --- | --- | --- | --- |
 | 測試一 讀入與輸出 | 3 3 與三元組 | 維度與非零項依列行遞增印出 | <img width="878" height="192" alt="image" src="https://github.com/user-attachments/assets/b2edfd6e-33e0-4d87-981a-5b7d3450c73d" />
-<img width="812" height="188" alt="image" src="https://github.com/user-attachments/assets/e384eafb-30a9-48bb-8db8-0340c5a4da3e" />
-
- |
+<img width="812" height="188" alt="image" src="https://github.com/user-attachments/assets/e384eafb-30a9-48bb-8db8-0340c5a4da3e" />|
 | 測試二 複製與指派 | 以 A 建立 C 與 D | C D 內容與 A 相同且獨立 | <!-- 放圖位置：測試二執行截圖 --> |
 | 測試三 轉置運算 | 非方陣稀疏矩陣 | 行列互換且非零座標對調 | <!-- 放圖位置：測試三執行截圖 --> |
 | 測試四 加減與相乘 | 兩張可運算矩陣 | 抵銷項不輸出 結果正確 | <!-- 放圖位置：測試四執行截圖 --> |
