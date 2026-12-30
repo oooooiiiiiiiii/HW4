@@ -699,6 +699,9 @@ int main(void) {
 ```bash
 g++ -std=c++17 hw4.cpp -o hw4
 ./hw4
+
+<img width="1232" height="638" alt="image" src="https://github.com/user-attachments/assets/f9219b28-b137-4e96-9623-6691dd31bbfe" />
+
 ```
 
 <!-- 放圖位置：PowerShell 執行互動選單截圖 -->
