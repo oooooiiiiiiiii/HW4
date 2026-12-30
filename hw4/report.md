@@ -706,10 +706,12 @@ g++ -std=c++17 hw4.cpp -o hw4
 
 ---
 ## 6. 效能量測
-
+<img width="1236" height="156" alt="image" src="https://github.com/user-attachments/assets/a66fa7a9-435a-43d3-8ea6-b7c85b2967c1" />
+<img width="2298" height="86" alt="image" src="https://github.com/user-attachments/assets/dc364840-b926-4021-9407-cea3466de4de" />
+<img width="570" height="74" alt="image" src="https://github.com/user-attachments/assets/ced54e1c-513b-42b9-a255-b9b87e9f4b8e" />
 * **使用平台:PowerShell** 
 * **空間容量:20.8KB** 
-* **耗費時間:**
+* **耗費時間:0.1219615秒**
 
 ---
 ## 7. 申論及開發報告
