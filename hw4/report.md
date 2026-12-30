@@ -9,7 +9,6 @@
 <img width="1350" height="1016" alt="image" src="https://github.com/user-attachments/assets/8c88fcb0-09fb-45b5-a10f-a1fd74666eaf" />
 
 
-<!-- 放圖位置：題目說明或十字鏈結結構示意圖 -->
 
 **這次作業要實作稀疏矩陣 Sparse Matrix 類別**
 **底層改用雙陣列搭配環狀鏈結串列 也就是十字鏈結結構 來儲存所有非零元素**
@@ -626,9 +625,13 @@ g++ -std=c++17 hw4.cpp -o hw4
 ---
 ## 6. 效能量測
 
-* **使用平台:** <!-- 放圖位置：Paiza.IO 或本機測試環境截圖 -->
-* **空間容量:** <!-- 填入記憶體用量 -->
-* **耗費時間:** <!-- 填入 clock 測量到的秒數 -->
+* **使用平台:** Paiza.IO
+* <img width="1034" height="150" alt="image" src="https://github.com/user-attachments/assets/1ed3734e-6943-4210-8ba0-99e3e10d27c8" />
+* <img width="964" height="102" alt="image" src="https://github.com/user-attachments/assets/ce23b86b-ea01-4905-be5a-4c3e284c4b15" />
+
+
+* **消耗空間:18.3KB** 
+* **耗費時間:0.000065s** 
 
 ---
 ## 7. 申論及開發報告
