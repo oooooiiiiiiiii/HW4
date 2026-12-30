@@ -4,111 +4,107 @@
 ---
 
 ## 1. 解題說明
-<img width="1456" height="1082" alt="image" src="https://github.com/user-attachments/assets/db2a30a4-f671-4a81-b779-7d109e88df08" />
-<img width="1370" height="382" alt="image" src="https://github.com/user-attachments/assets/1d9de7fd-1926-4d70-869d-afa77e74cf6a" />
-<img width="1350" height="1016" alt="image" src="https://github.com/user-attachments/assets/8c88fcb0-09fb-45b5-a10f-a1fd74666eaf" />
 
-
+<img width="1456" height="1082" alt="螢幕擷取畫面 2026-12-30 075835" src="https://github.com/user-attachments/assets/482f3f66-bb7a-4e6f-8e77-24cd87d89616" />
+<img width="1370" height="382" alt="螢幕擷取畫面 2026-12-30 075912" src="https://github.com/user-attachments/assets/c760163e-cfa9-4e40-b2f9-879aecae3b03" />
+<img width="1350" height="1016" alt="螢幕擷取畫面 2026-12-30 075935" src="https://github.com/user-attachments/assets/e487bc4b-456f-4cf0-97ec-d897aeabec0c" />
 
 **這次作業要實作稀疏矩陣 Sparse Matrix 類別**
-**底層改用雙陣列搭配環狀鏈結串列 也就是十字鏈結結構 來儲存所有非零元素**
-**除了輸入輸出運算子 複製建構子 指派運算子 解構子之外 還要完成矩陣轉置與加減乘運算 並在主程式使用 clock 測量各個運算的執行時間**
+**底層採用雙陣列環狀鏈結串列維護列環與行環**
+**操作介面改為互動式選單 0 到 9 支援鍵盤輸入 A B 雙格式顯示 加減乘 轉置 複製與指派 以及 av 時間統計**
 
 ---
 
-### 1-1. 雙陣列與環狀標頭節點
+### 1-1. 雙陣列環狀標頭與雙格式輸出
 
-**每個列有各自的標頭節點 rowHeads 每個行也有各自的標頭節點 colHeads**
-* **當該列或該行沒有非零元素時 標頭節點的 rowLink 或 colLink 就指回自己**
-* **走訪時從標頭節點的下一個節點開始 繞回標頭節點就代表該列或該行走完**
-* **新增節點時必須同時串入對應的列環與行環 才能兼顧列向與行向的走訪效率**
+**每列與每行各自擁有標頭節點 rowHeads 與 colHeads**
+* **空列或空行的標頭節點指標指回自己**
+* **輸出時同時提供三元組格式 operator<< 與表格格式 printTable**
+* **主程式以選單循環操作 避免單次輸入卡在 EOF**
 
 ---
 
 ### 1-2. 類別分工與介面
 
-**這份程式把架構拆成兩個類別來分工合作**
-1. **`MatrixNode<T>`** 儲存 row col value 以及 rowLink colLink 指標
-2. **`Matrix<T>`** 管理 rows cols rowHeads colHeads 並實作 initHead clear insertOrAdd print 建構解構子與各項運算
+**程式分為節點類別與矩陣類別**
+1. **`MatrixNode<T>`** 儲存 row col value 與 rowLink colLink
+2. **`Matrix<T>`** 負責 initHead clear insertOrAdd readFromKeyboard print printTable 建構解構子與各項運算
 
 ---
 
 ## 2. 解題策略
 
-**1. 先用 initHead 建立 rowHeads 與 colHeads 環狀標頭 再用 clear 統一釋放節點與陣列 避免重複寫回收邏輯**
+**1. 以 initHead 建立行列標頭自環 並在 clear 集中回收所有節點與標頭陣列**
 
-**2. 輸入運算子先讀維度 再逐筆讀三元組 透過 insertOrAdd 忽略零值與越界座標 若座標重複就累加 抵銷為零就從雙環移除並釋放節點**
+**2. 鍵盤輸入依 rows cols nn 與三元組建構 同座標累加 抵銷為零則從雙環移除**
 
-**3. 複製建構子與指派運算子做深拷貝 搭配尾端指標 colTails 加速串接 避免共用指標造成重複釋放**
+**3. 複製建構子與指派運算子深拷貝節點 並用 colTails 閉合各行環**
 
-**4. 輸出運算子呼叫 print 依列印出維度與非零三元組 避開樣板友元存取權限問題**
+**4. 運算函式以雙指標合併或內積產生結果 並回傳至選單顯示**
 
-**5. 加法與減法依列做雙指標合併 乘法用 A 的列環搭配 B 的行環做內積 轉置則沿行環走訪並重建雙環**
-
-**6. 主程式使用 clock 記錄各運算前後的時鐘週期 並除以 CLOCKS_PER_SEC 換算成秒數**
+**5. 主程式使用 clock 累加各運算耗時 供選項 9 查詢 av 統計**
 
 ---
 
 ## 3. Algorithm Design & Programming
 
-<!-- 放圖位置：類別關聯圖或指標串接流程圖 -->
+<!-- 放圖位置：程式架構與選單流程截圖 -->
 
 ### 完整程式碼
 
 ```cpp
 #include <iostream>   // 標準輸入輸出串流
-#include <ctime>      // 提供 clock 與 CLOCKS_PER_SEC 量測執行時間
-#include <cstddef>    // 提供 NULL 定義以維持舊版編譯器相容性
+#include <ctime>      // 使用 clock 與 CLOCKS_PER_SEC 量測耗時
 using namespace std;
 
-// 前向宣告 Matrix 樣板類別 讓 MatrixNode 能夠宣告它為 friend
+// 前向宣告 Matrix 樣板類別 讓 MatrixNode 宣告 friend
 template <class T>
 class Matrix;
 
-// 稀疏矩陣節點類別 儲存單一非零元素與列行雙向環狀指標
+// 稀疏矩陣節點類別 儲存單一非零元素與列行環狀指標
 template <class T>
 class MatrixNode {
-    friend class Matrix<T>; // 允許 Matrix 直接存取節點私有欄位
+    friend class Matrix<T>; // 允許 Matrix 直接存取節點私有成員
 
 private:
-    int row;               // 元素所在列索引
-    int col;               // 元素所在行索引
-    T value;               // 元素數值
-    MatrixNode<T>* rowLink;// 指向同一列下一個非零節點或列標頭
-    MatrixNode<T>* colLink;// 指向同一行下一個非零節點或行標頭
+    int row;                // 元素列索引
+    int col;                // 元素行索引
+    T value;                // 元素數值
+    MatrixNode<T>* rowLink; // 列方向環狀指標
+    MatrixNode<T>* colLink; // 行方向環狀指標
 
 public:
-    // 預設建構子 建立標頭節點並將指標設為 NULL
+    // 預設建構子 建立標頭節點
     MatrixNode() : row(0), col(0), value(T()), rowLink(NULL), colLink(NULL) {}
-    // 帶參數建構子 建立一般非零節點並指定列行連結
+    // 帶參數建構子 建立一般非零節點
     MatrixNode(const int& r, const int& c, T v, MatrixNode<T>* R, MatrixNode<T>* C)
         : row(r), col(c), value(v), rowLink(R), colLink(C) {}
 };
 
-// 稀疏矩陣類別 以列標頭陣列與行標頭陣列維護十字環狀鏈結串列
+// 稀疏矩陣類別 以雙陣列環狀標頭維護十字鏈結串列
 template <class T>
 class Matrix {
 private:
-    int rows;                  // 矩陣總列數
-    int cols;                  // 矩陣總行數
-    MatrixNode<T>** rowHeads;  // 每一列環狀串列的標頭節點指標陣列
-    MatrixNode<T>** colHeads;  // 每一行環狀串列的標頭節點指標陣列
+    int rows;                 // 總列數
+    int cols;                 // 總行數
+    MatrixNode<T>** rowHeads; // 列標頭陣列
+    MatrixNode<T>** colHeads; // 行標頭陣列
 
-    // 釋放所有非零節點 行列標頭節點與標頭陣列 避免記憶體洩漏
+    // 釋放所有資料節點與行列標頭 避免記憶體洩漏
     void clear() {
         if (rowHeads != NULL) {
             for (int i = 0; i < rows; ++i) {
                 MatrixNode<T>* head = rowHeads[i];
                 if (head == NULL) continue;
 
-                // 沿著第 i 列環狀串列逐一刪除資料節點
+                // 沿第 i 列環狀串列逐一刪除資料節點
                 MatrixNode<T>* cur = head->rowLink;
                 while (cur != head) {
                     MatrixNode<T>* next = cur->rowLink;
                     delete cur;
                     cur = next;
                 }
-                delete head; // 釋放該列標頭節點
+                delete head; // 釋放列標頭
             }
             delete[] rowHeads;
             rowHeads = NULL;
@@ -116,7 +112,7 @@ private:
 
         if (colHeads != NULL) {
             for (int j = 0; j < cols; ++j) {
-                delete colHeads[j]; // 釋放各行標頭節點
+                delete colHeads[j]; // 釋放行標頭
             }
             delete[] colHeads;
             colHeads = NULL;
@@ -126,22 +122,22 @@ private:
         cols = 0;
     }
 
-    // 依座標插入新節點 若同座標已存在則累加 抵銷為零時從列環與行環移除
+    // 依座標插入或累加 數值抵銷為零時從列環與行環移除
     void insertOrAdd(int r, int c, T val) {
-        if (val == T() || r < 0 || r >= rows || c < 0 || c >= cols) return; // 忽略零值與越界座標
+        if (val == T() || r < 0 || r >= rows || c < 0 || c >= cols) return; // 略過零值與越界
 
-        // 在第 r 列找到第一個 col 大於或等於 c 的節點位置
+        // 在第 r 列找到第一個 col >= c 的位置
         MatrixNode<T>* rPrev = rowHeads[r];
         MatrixNode<T>* rCur = rPrev->rowLink;
         while (rCur != rowHeads[r] && rCur->col < c) {
             rPrev = rCur;
             rCur = rCur->rowLink;
         }
-        // 若同座標已存在 累加數值 歸零則同時自列環與行環卸除
+        // 同座標已存在則累加 歸零時從列環與行環卸除
         if (rCur != rowHeads[r] && rCur->col == c) {
             rCur->value += val;
             if (rCur->value == T()) {
-                rPrev->rowLink = rCur->rowLink; // 從列環移除
+                rPrev->rowLink = rCur->rowLink; // 自列環移除
                 MatrixNode<T>* cPrev = colHeads[c];
                 MatrixNode<T>* cCur = cPrev->colLink;
                 while (cCur != colHeads[c] && cCur != rCur) {
@@ -149,18 +145,18 @@ private:
                     cCur = cCur->colLink;
                 }
                 if (cCur == rCur) {
-                    cPrev->colLink = rCur->colLink; // 從行環移除
+                    cPrev->colLink = rCur->colLink; // 自行環移除
                 }
                 delete rCur;
             }
             return;
         }
 
-        // 建立新節點並接回第 r 列的環狀串列
+        // 建立新節點並接回第 r 列
         MatrixNode<T>* node = new MatrixNode<T>(r, c, val, rCur, NULL);
         rPrev->rowLink = node;
 
-        // 在第 c 行找到正確插入位置並接回行環
+        // 在第 c 行找到正確位置並接回行環
         MatrixNode<T>* cPrev = colHeads[c];
         MatrixNode<T>* cCur = cPrev->colLink;
         while (cCur != colHeads[c] && cCur->row < r) {
@@ -172,15 +168,15 @@ private:
     }
 
 public:
-    // 預設建構子 建立維度為 0 的空矩陣
+    // 預設建構子
     Matrix() : rows(0), cols(0), rowHeads(NULL), colHeads(NULL) {}
 
-    // 指定維度建構子 若維度合法則初始化行列標頭
+    // 指定維度建構子
     Matrix(int r, int c) : rows(0), cols(0), rowHeads(NULL), colHeads(NULL) {
         if (r > 0 && c > 0) initHead(r, c);
     }
 
-    // 初始化行列標頭陣列 讓每個空標頭都形成自環
+    // 初始化行列標頭環狀串列 讓每個空標頭指回自己
     void initHead(int r, int c) {
         clear();
         rows = r;
@@ -198,17 +194,17 @@ public:
         }
     }
 
-    // 解構子 物件結束時回收所有動態配置節點
+    // 解構子
     ~Matrix() {
         clear();
     }
 
-    // 複製建構子 深拷貝來源矩陣並同步重建列環與行環
+    // 複製建構子 深拷貝來源矩陣並重建列環與行環
     Matrix(const Matrix<T>& a) : rows(0), cols(0), rowHeads(NULL), colHeads(NULL) {
         if (a.rows <= 0 || a.cols <= 0 || a.rowHeads == NULL || a.colHeads == NULL) return;
 
         initHead(a.rows, a.cols);
-        MatrixNode<T>** colTails = new MatrixNode<T>*[cols]; // 記錄各行尾端 加速行環串接
+        MatrixNode<T>** colTails = new MatrixNode<T>*[cols]; // 記錄各行尾端加速串接
         for (int j = 0; j < cols; ++j) colTails[j] = colHeads[j];
 
         for (int i = 0; i < rows; ++i) {
@@ -233,7 +229,7 @@ public:
         delete[] colTails;
     }
 
-    // 指派運算子 排除自我指派後清除舊資料並執行深拷貝
+    // 指派運算子 排除自我指派後清除舊資料並深拷貝
     Matrix<T>& operator=(const Matrix<T>& a) {
         if (this == &a) return *this;
 
@@ -269,9 +265,26 @@ public:
         return *this;
     }
 
-    // 輸出矩陣維度與非零三元組 由類別內部直接存取節點
+    // 計算非零元素個數
+    int nonZeroCount() const {
+        if (rowHeads == NULL) return 0;
+        int cnt = 0;
+        for (int i = 0; i < rows; ++i) {
+            MatrixNode<T>* head = rowHeads[i];
+            if (head == NULL) continue;
+            MatrixNode<T>* cur = head->rowLink;
+            while (cur != head) {
+                ++cnt;
+                cur = cur->rowLink;
+            }
+        }
+        return cnt;
+    }
+
+    // 三元組格式輸出 供 operator<< 呼叫
     void print(ostream& os) const {
-       // os << rows << " " << cols << "\n";
+        os << "[三元組格式 operator<<]\n";
+        os << rows << " " << cols << "\n";
         if (rowHeads == NULL) return;
 
         for (int i = 0; i < rows; ++i) {
@@ -286,31 +299,52 @@ public:
         }
     }
 
-    // 輸入運算子 讀取 rows cols nonZeroCount 與對應三元組並建立結構
-    friend istream& operator>>(istream& is, Matrix<T>& m) {
-        int r, c, nn;
-        if (!(is >> r >> c >> nn)) return is;
+    // 表格格式輸出 以 tab 對齊印出完整二維矩陣
+    void printTable(ostream& os) const {
+        os << "[表格格式 printTable]\n";
+        if (rowHeads == NULL || rows <= 0 || cols <= 0) return;
 
-        m.initHead(r, c);
-
-        int tr, tc;
-        T val;
-        for (int k = 0; k < nn; ++k) {
-            if (!(is >> tr >> tc >> val)) break;
-            if (val == T()) continue;
-            if (tr < 0 || tr >= r || tc < 0 || tc >= c) continue;
-            m.insertOrAdd(tr, tc, val);
+        for (int i = 0; i < rows; ++i) {
+            MatrixNode<T>* head = rowHeads[i];
+            MatrixNode<T>* cur = (head != NULL) ? head->rowLink : NULL;
+            for (int j = 0; j < cols; ++j) {
+                T val = T();
+                if (head != NULL && cur != head && cur->col == j) {
+                    val = cur->value;
+                    cur = cur->rowLink;
+                }
+                os << val << "\t";
+            }
+            os << "\n";
         }
+    }
+
+    // 鍵盤輸入 讀取 rows cols nn 後接 nn 筆 row col value
+    void readFromKeyboard(istream& is) {
+        int r, c, nn;
+        if (!(is >> r >> c >> nn)) return;
+        initHead(r, c);
+        for (int k = 0; k < nn; ++k) {
+            int tr, tc;
+            T val;
+            if (!(is >> tr >> tc >> val)) break;
+            insertOrAdd(tr, tc, val);
+        }
+    }
+
+    // 輸入運算子 委派給 readFromKeyboard
+    friend istream& operator>>(istream& is, Matrix<T>& m) {
+        m.readFromKeyboard(is);
         return is;
     }
 
-    // 輸出運算子 委派給 print 成員函式避免樣板友元權限問題
+    // 輸出運算子 委派給 print
     friend ostream& operator<<(ostream& os, const Matrix<T>& m) {
         m.print(os);
         return os;
     }
 
-    // 矩陣轉置 沿行環走訪並交換列行座標重建十字環狀串列
+    // 轉置運算 沿行環走訪並交換列行座標重建十字環狀串列
     Matrix<T> Transpose() const {
         Matrix<T> res;
         if (rows <= 0 || cols <= 0 || rowHeads == NULL) return res;
@@ -344,11 +378,11 @@ public:
         return res;
     }
 
-    // 矩陣加法 逐列以雙指標合併非零元素 總和為零則不建節點
+    // 矩陣加法 逐列雙指標合併 總和為零則不建節點
     Matrix<T> operator+(const Matrix<T>& b) const {
         Matrix<T> res;
         if (rows != b.rows || cols != b.cols || rowHeads == NULL || b.rowHeads == NULL) {
-            return res; // 維度不合或未初始化時回傳空矩陣
+            return res;
         }
 
         res.initHead(rows, cols);
@@ -363,7 +397,7 @@ public:
             MatrixNode<T>* rowTail = res.rowHeads[i];
 
             while (curA != headA && curB != headB) {
-                int r = i, c = 0;
+                int c = 0;
                 T sum = T();
                 if (curA->col < curB->col) {
                     c = curA->col;
@@ -380,14 +414,14 @@ public:
                     curB = curB->rowLink;
                 }
                 if (sum != T()) {
-                    MatrixNode<T>* node = new MatrixNode<T>(r, c, sum, res.rowHeads[r], res.colHeads[c]);
+                    MatrixNode<T>* node = new MatrixNode<T>(i, c, sum, res.rowHeads[i], res.colHeads[c]);
                     rowTail->rowLink = node;
                     rowTail = node;
                     colTails[c]->colLink = node;
                     colTails[c] = node;
                 }
             }
-            while (curA != headA) { // 補齊 A 剩餘的非零節點
+            while (curA != headA) { // 補齊 A 剩餘非零節點
                 int c = curA->col;
                 MatrixNode<T>* node = new MatrixNode<T>(i, c, curA->value, res.rowHeads[i], res.colHeads[c]);
                 rowTail->rowLink = node;
@@ -396,7 +430,7 @@ public:
                 colTails[c] = node;
                 curA = curA->rowLink;
             }
-            while (curB != headB) { // 補齊 B 剩餘的非零節點
+            while (curB != headB) { // 補齊 B 剩餘非零節點
                 int c = curB->col;
                 MatrixNode<T>* node = new MatrixNode<T>(i, c, curB->value, res.rowHeads[i], res.colHeads[c]);
                 rowTail->rowLink = node;
@@ -412,7 +446,7 @@ public:
         return res;
     }
 
-    // 矩陣減法 逐列以雙指標相減 B 獨有元素需變號
+    // 矩陣減法 逐列雙指標相減 B 獨有元素需變號
     Matrix<T> operator-(const Matrix<T>& b) const {
         Matrix<T> res;
         if (rows != b.rows || cols != b.cols || rowHeads == NULL || b.rowHeads == NULL) {
@@ -455,7 +489,7 @@ public:
                     colTails[c] = node;
                 }
             }
-            while (curA != headA) { // 補齊 A 剩餘的非零節點
+            while (curA != headA) { // 補齊 A 剩餘非零節點
                 int c = curA->col;
                 MatrixNode<T>* node = new MatrixNode<T>(i, c, curA->value, res.rowHeads[i], res.colHeads[c]);
                 rowTail->rowLink = node;
@@ -464,7 +498,7 @@ public:
                 colTails[c] = node;
                 curA = curA->rowLink;
             }
-            while (curB != headB) { // 補齊 B 剩餘的非零節點並變號
+            while (curB != headB) { // 補齊 B 剩餘非零節點並變號
                 int c = curB->col;
                 MatrixNode<T>* node = new MatrixNode<T>(i, c, -curB->value, res.rowHeads[i], res.colHeads[c]);
                 rowTail->rowLink = node;
@@ -480,11 +514,11 @@ public:
         return res;
     }
 
-    // 矩陣乘法 以 A 的第 i 列環狀串列搭配 B 的第 j 行環狀串列計算內積
+    // 矩陣乘法 以 A 的列環搭配 B 的行環計算內積
     Matrix<T> operator*(const Matrix<T>& b) const {
         Matrix<T> res;
         if (cols != b.rows || rowHeads == NULL || b.colHeads == NULL) {
-            return res; // 內維度不相符時回傳空矩陣
+            return res;
         }
 
         res.initHead(rows, b.cols);
@@ -530,60 +564,106 @@ public:
     }
 };
 
-// 主程式 測試矩陣讀入 複製 指派 轉置 加減乘 並使用 clock 記錄各階段耗時
+// 印出精簡互動選單
+void printMenu() {
+    cout << "1. 鍵盤輸入 A  2. 鍵盤輸入 B\n";
+    cout << "3. 顯示 A B    4. A + B       5. A - B\n";
+    cout << "6. A * B       7. A 轉置      8. 測複製與指派\n";
+    cout << "9. 查看 av 統計               0. 離開\n";
+    cout << "選項: ";
+}
+
+// 顯示矩陣雙格式輸出
+void showMatrix(const char* title, const Matrix<int>& m) {
+    cout << "--- " << title << " ---\n";
+    cout << m;
+    m.printTable(cout);
+}
+
+// 主程式 互動式選單與 av 耗時統計
 int main(void) {
-    clock_t start, finish;
     Matrix<int> A, B;
+    double sumAddTime = 0.0;
+    int cntAdd = 0;
+    double sumSubTime = 0.0;
+    int cntSub = 0;
+    double sumMulTime = 0.0;
+    int cntMul = 0;
+    double sumTransTime = 0.0;
+    int cntTrans = 0;
 
-    cout << "輸入矩陣 A (rows cols nonZeroCount): ";
-    start = clock();
-    if (!(cin >> A)) return 0;
-    finish = clock();
-    cout << "cin >> A 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
+    int choice = -1;
+    while (true) {
+        printMenu();
+        if (!(cin >> choice)) break;
+        if (choice == 0) break;
 
-    start = clock();
-    Matrix<int> C = A; // 測試複製建構子
-    finish = clock();
-    cout << "C Copy A 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
-
-    Matrix<int> D;
-    start = clock();
-    D = A; // 測試指派運算子
-    finish = clock();
-    cout << "指派 D 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
-
-    start = clock();
-    Matrix<int> AT = A.Transpose(); // 測試轉置
-    finish = clock();
-    cout << "Transpose(A) 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
-
-    cout << "A:\n" << A;
-    cout << "Copy C:\n" << C;
-    cout << "Assign D:\n" << D;
-    cout << "Transpose(A):\n" << AT;
-
-    cout << "輸入矩陣 B (rows cols nonZeroCount): ";
-    if (cin >> B) {
-        start = clock();
-        Matrix<int> sum = A + B; // 測試加法
-        finish = clock();
-        cout << "A + B 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
-
-        start = clock();
-        Matrix<int> diff = A - B; // 測試減法
-        finish = clock();
-        cout << "A - B 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
-
-        start = clock();
-        Matrix<int> prod = A * B; // 測試乘法
-        finish = clock();
-        cout << "A * B 需時: " << (double)(finish - start) / CLOCKS_PER_SEC << "s\n";
-
-        cout << "A + B:\n" << sum<<endl;
-        cout << "A - B:\n" << diff<<endl;
-        cout << "A * B:\n" << prod<<endl;
+        if (choice == 1 || choice == 2) {
+            cout << "輸入 rows cols nn 與三元組: ";
+            clock_t s = clock();
+            if (choice == 1) cin >> A;
+            else cin >> B;
+            clock_t e = clock();
+            cout << "輸入完成 需時: " << (double)(e - s) / CLOCKS_PER_SEC << "s\n";
+        } else if (choice == 3) {
+            showMatrix("A", A);
+            showMatrix("B", B);
+        } else if (choice == 4) {
+            clock_t s = clock();
+            Matrix<int> res = A + B;
+            clock_t e = clock();
+            double dt = (double)(e - s) / CLOCKS_PER_SEC;
+            sumAddTime += dt;
+            ++cntAdd;
+            cout << "A + B 需時: " << dt << "s\n";
+            showMatrix("A + B", res);
+        } else if (choice == 5) {
+            clock_t s = clock();
+            Matrix<int> res = A - B;
+            clock_t e = clock();
+            double dt = (double)(e - s) / CLOCKS_PER_SEC;
+            sumSubTime += dt;
+            ++cntSub;
+            cout << "A - B 需時: " << dt << "s\n";
+            showMatrix("A - B", res);
+        } else if (choice == 6) {
+            clock_t s = clock();
+            Matrix<int> res = A * B;
+            clock_t e = clock();
+            double dt = (double)(e - s) / CLOCKS_PER_SEC;
+            sumMulTime += dt;
+            ++cntMul;
+            cout << "A * B 需時: " << dt << "s\n";
+            showMatrix("A * B", res);
+        } else if (choice == 7) {
+            clock_t s = clock();
+            Matrix<int> AT = A.Transpose();
+            clock_t e = clock();
+            double dt = (double)(e - s) / CLOCKS_PER_SEC;
+            sumTransTime += dt;
+            ++cntTrans;
+            cout << "A^T 需時: " << dt << "s\n";
+            showMatrix("A^T", AT);
+        } else if (choice == 8) {
+            clock_t s = clock();
+            Matrix<int> C = A;
+            Matrix<int> D;
+            D = A;
+            clock_t e = clock();
+            cout << "Copy C 與 Assign D 需時: " << (double)(e - s) / CLOCKS_PER_SEC << "s\n";
+            showMatrix("Copy C", C);
+            showMatrix("Assign D", D);
+        } else if (choice == 9) {
+            cout << "=== av 統計 ===\n";
+            cout << "A 非零項: " << A.nonZeroCount() << "  B 非零項: " << B.nonZeroCount() << "\n";
+            cout << "A + B 次數: " << cntAdd << "  av: " << (cntAdd ? sumAddTime / cntAdd : 0.0) << "s\n";
+            cout << "A - B 次數: " << cntSub << "  av: " << (cntSub ? sumSubTime / cntSub : 0.0) << "s\n";
+            cout << "A * B 次數: " << cntMul << "  av: " << (cntMul ? sumMulTime / cntMul : 0.0) << "s\n";
+            cout << "A^T   次數: " << cntTrans << "  av: " << (cntTrans ? sumTransTime / cntTrans : 0.0) << "s\n";
+        } else {
+            cout << "無效選項\n";
+        }
     }
-
     return 0;
 }
 ```
@@ -595,11 +675,12 @@ int main(void) {
 
 | 函式或運算 | 時間複雜度 | 空間複雜度 | 說明 |
 | --- | --- | --- | --- |
-| initHead | O(r + c) | O(r + c) | 建立行列標頭陣列與環狀起點 |
-| 複製建構子與指派運算子 | O(r + c + t) | O(r + c + t) | 深拷貝節點並維護 colTails |
-| Transpose | O(r + c + t) | O(r + c + t) | 沿行環走訪並重建轉置雙環 |
+| initHead | O(r + c) | O(r + c) | 建立行列標頭與自環 |
+| 複製建構子與指派運算子 | O(r + c + t) | O(r + c + t) | 深拷貝節點並重建行環 |
+| Transpose | O(r + c + t) | O(r + c + t) | 沿行環走訪並交換行列座標 |
 | operator+ 與 operator- | O(r + c + t1 + t2) | O(r + c + t1 + t2) | 逐列雙指標合併非零項 |
-| operator* | O(r * c_b + t_total) | O(r + c_b + k) | 依列環與行環比對非零項並累計 |
+| operator* | O(r * c_b + t_total) | O(r + c_b + k) | 以列環與行環計算內積 |
+| printTable | O(r * c) | O(1) | 依格印出完整二維表格 |
 
 ---
 ## 5. 測試與驗證
@@ -608,10 +689,10 @@ int main(void) {
 
 | 測試案例 | 輸入參數 | 預期輸出 | 實際輸出 |
 | --- | --- | --- | --- |
-| 測試一 讀入與輸出 | 3 3 與三元組 | 維度與非零項依列行遞增印出 | <img width="878" height="192" alt="image" src="https://github.com/user-attachments/assets/b2edfd6e-33e0-4d87-981a-5b7d3450c73d" /><img width="812" height="188" alt="image" src="https://github.com/user-attachments/assets/e384eafb-30a9-48bb-8db8-0340c5a4da3e" />|
-| 測試二 複製與指派 | 以 A 建立 C 與 D | C D 內容與 A 相同且獨立 |<img width="246" height="374" alt="image" src="https://github.com/user-attachments/assets/3cd7801c-cad1-4170-9bff-804662033be6" />|
-| 測試三 轉置運算 | 非方陣稀疏矩陣 | 行列互換且非零座標對調 |<img width="262" height="190" alt="image" src="https://github.com/user-attachments/assets/5347935e-1696-4654-9641-11ab59fae26d" />|
-| 測試四 加減與相乘 | 兩張可運算矩陣 | 抵銷項不輸出 結果正確 |<img width="170" height="828" alt="image" src="https://github.com/user-attachments/assets/a3265256-05b4-43f0-9024-d3a25b2ae906" />|
+| 測試一 鍵盤輸入 | 選項 1 2 與三元組 | 正常建立 A 與 B | <!-- 放圖位置：鍵盤輸入截圖 --> |
+| 測試二 雙格式顯示 | 選項 3 | 同時印出三元組與 printTable | <!-- 放圖位置：顯示 A B 截圖 --> |
+| 測試三 加減乘與轉置 | 選項 4 5 6 7 | 抵銷項不輸出 結果正確 | <!-- 放圖位置：運算結果截圖 --> |
+| 測試四 複製與 av 統計 | 選項 8 9 | C D 獨立且 av 統計正常 | <!-- 放圖位置：複製與 av 統計截圖 --> |
 
 ### 編譯與執行指令
 
@@ -620,38 +701,32 @@ g++ -std=c++17 hw4.cpp -o hw4
 ./hw4
 ```
 
-<!-- 放圖位置：終端機編譯與執行完整畫面截圖 -->
+<!-- 放圖位置：PowerShell 執行互動選單截圖 -->
 
 ---
 ## 6. 效能量測
 
-* **使用平台:** Paiza.IO
-* <img width="1034" height="150" alt="image" src="https://github.com/user-attachments/assets/1ed3734e-6943-4210-8ba0-99e3e10d27c8" />
-* <img width="964" height="102" alt="image" src="https://github.com/user-attachments/assets/ce23b86b-ea01-4905-be5a-4c3e284c4b15" />
-
-
-* **消耗空間:18.3KB** 
-* **耗費時間:0.000065s** 
+* **使用平台:** <!-- 放圖位置：Windows PowerShell 或 Dev-C++ 截圖 -->
+* **空間容量:** <!-- 填入記憶體用量 -->
+* **耗費時間:** <!-- 填入選項 9 av 統計秒數 -->
 
 ---
 ## 7. 申論及開發報告
 
-### 1. 為什麼使用雙陣列環狀串列
-**同時維護 rowHeads 與 colHeads 之後 查某一列或某一行的非零項都不用整張矩陣重掃 轉置與乘法也都能直接沿著行環跟列環走訪**
+### 1. 互動選單與雙格式輸出
+**原本靠 EOF 一次讀完在終端機互動時容易卡住 改用選單 0 到 9 後可分步輸入 A B 轉置 並同時檢視三元組與 printTable 表格**
 
-### 2. 記憶體管理與深拷貝
-**指標型類別若只做淺拷貝 解構時會重複釋放同一塊記憶體**
-**抽成 clear 並在 operator= 先檢查自我指派 可以把回收邏輯集中管理 避免記憶體洩漏**
+### 2. 記憶體管理與相容性
+**全檔使用 NULL 避免舊版編譯器不相容 標頭檔精簡為 iostream 與 ctime 並以 clear 與深拷貝維持指標安全**
 
 ### 3. 遭遇到的困難與解決方案
-* **問題:** 樣板類別中的 `operator<<` 直接存取 `MatrixNode` 的私有成員時會出現無法存取的編譯錯誤 `main` 裡也不能直接讀 `rows`
-* **解決方案:** 在 `Matrix` 類別裡新增 `print` 成員函式 由 `operator<<` 呼叫它印出資料 並移除 `main` 裡直接存取私有成員的寫法
+* **問題:** 樣板友元函式存取權限與互動輸入流程不一致
+* **解決方案:** 由 print printTable 與 readFromKeyboard 封裝內部走訪 並讓 operator>> 與 operator<< 委派呼叫
 
 ---
 ## 8. 心得
 
-這次寫稀疏矩陣最大的收穫是把雙向環狀指標的串接順序搞清楚<br>
-每新增一顆節點都要同時顧好列環與行環 只要少連一條就會在走訪或解構時出事<br>
-另外在處理友元函式權限與重複座標累加抵銷時也花了不少時間除錯<br>
-跑通之後對 C++ 物件生命週期與記憶體管理真的比以前清楚很多<br>
+這次把輸入輸出改成貼近實際執行畫面的互動選單後 除錯跟驗證都順很多<br>
+同時看到三元組與表格兩種輸出也更容易確認轉置跟加減乘有沒有對齊<br>
+經過這輪重寫 對 C++ 指標生命週期與介面設計更有概念了<br>
 ---
