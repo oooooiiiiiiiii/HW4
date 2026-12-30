@@ -689,10 +689,10 @@ int main(void) {
 
 | 測試案例 | 輸入參數 | 預期輸出 | 實際輸出 |
 | --- | --- | --- | --- |
-| 測試一 鍵盤輸入 | 選項 1 2 與三元組 | 正常建立 A 與 B | <!-- 放圖位置：鍵盤輸入截圖 --> |
-| 測試二 雙格式顯示 | 選項 3 | 同時印出三元組與 printTable | <!-- 放圖位置：顯示 A B 截圖 --> |
-| 測試三 加減乘與轉置 | 選項 4 5 6 7 | 抵銷項不輸出 結果正確 | <!-- 放圖位置：運算結果截圖 --> |
-| 測試四 複製與 av 統計 | 選項 8 9 | C D 獨立且 av 統計正常 | <!-- 放圖位置：複製與 av 統計截圖 --> |
+| 測試一 鍵盤輸入 |<img width="132" height="598" alt="image" src="https://github.com/user-attachments/assets/a91d55c0-0cc4-4966-985c-1cc8f6ab9f49" />|<img width="884" height="996" alt="image" src="https://github.com/user-attachments/assets/b76f50e0-31e3-441b-926a-43632d4970f6" />|
+| 測試二 加減乘與轉置 | <img width="140" height="538" alt="image" src="https://github.com/user-attachments/assets/ac4748cd-7bd9-42c4-a109-a2efb9395cdb" />| <img width="504" height="556" alt="image" src="https://github.com/user-attachments/assets/3ce35633-e15b-4e7c-ab3f-f950ee03d57e" /><img width="510" height="556" alt="image" src="https://github.com/user-attachments/assets/20e0a512-bc02-420d-9660-baa99d0b35bd" /><img width="868" height="846" alt="image" src="https://github.com/user-attachments/assets/5e6dac24-3458-4e01-bec4-a21371ace2c7" />
+| <!-- 放圖位置：運算結果截圖 --> |
+| 測試三 複製與 av 統計 | 選項 8 9 | C D 獨立且 av 統計正常 | <!-- 放圖位置：複製與 av 統計截圖 --> |
 
 ### 編譯與執行指令
 
@@ -700,18 +700,16 @@ int main(void) {
 g++ -std=c++17 hw4.cpp -o hw4
 ./hw4
 
-<img width="1232" height="638" alt="image" src="https://github.com/user-attachments/assets/f9219b28-b137-4e96-9623-6691dd31bbfe" />
-
 ```
+<img width="1232" height="638" alt="image" src="https://github.com/user-attachments/assets/ec28866b-bd07-47fe-b63e-3adf21d6d1fe" />
 
-<!-- 放圖位置：PowerShell 執行互動選單截圖 -->
 
 ---
 ## 6. 效能量測
 
-* **使用平台:** <!-- 放圖位置：Windows PowerShell 或 Dev-C++ 截圖 -->
-* **空間容量:** <!-- 填入記憶體用量 -->
-* **耗費時間:** <!-- 填入選項 9 av 統計秒數 -->
+* **使用平台:PowerShell** 
+* **空間容量:20.8KB** 
+* **耗費時間:**
 
 ---
 ## 7. 申論及開發報告
