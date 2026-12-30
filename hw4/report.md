@@ -712,7 +712,7 @@ g++ -std=c++17 hw4.cpp -o hw4
 
 <img width="570" height="74" alt="image" src="https://github.com/user-attachments/assets/ced54e1c-513b-42b9-a255-b9b87e9f4b8e" />
 
-* **使用平台:PowerShell** 
+* **使用環境:PowerShell** 
 * **空間容量:20.8KB** 
 * **耗費時間:0.1219615秒**
 
